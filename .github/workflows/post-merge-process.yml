@@ -51,8 +51,8 @@ jobs:
           fi
 
           content=$(cat ADD_YOUR_NAME.md)
-          # Use printf %s to safely handle commit messages with backticks or special chars
-          commit_message=$(printf '%s' '${{ github.event.head_commit.message }}')
+          # Commit message comes in via env (COMMIT_MESSAGE), never an inline expression, so quotes/backticks can't break the script
+          commit_message="$COMMIT_MESSAGE"
 
           # Extract PR number from commit message (format: "Title (#123)")
           if echo "$commit_message" | grep -qE '\(#[0-9]+\)'; then
@@ -107,6 +107,7 @@ jobs:
           fi
         env:
           GH_TOKEN: ${{ github.token }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
 
       - name: Process merged contribution
         if: steps.check-content.outputs.has_new_entry == 'true'
@@ -118,10 +119,10 @@ jobs:
       - name: Apply file changes
         if: steps.check-content.outputs.has_new_entry == 'true' && steps.process.outputs.valid == 'true'
         id: apply-changes
+        env:
+          entry: ${{ steps.process.outputs.entry }}
+          username: ${{ steps.process.outputs.username }}
         run: |
-          entry="${{ steps.process.outputs.entry }}"
-          username="${{ steps.process.outputs.username }}"
-
           echo "Processing entry: $entry"
           echo "Username: $username"
 
@@ -324,48 +325,43 @@ jobs:
       - name: Create failure issue
         if: failure()
         run: |
-          # Get the entry details if available
-          entry="${{ steps.process.outputs.entry }}"
-          username="${{ steps.process.outputs.username }}"
-          name="${{ steps.process.outputs.name }}"
+          # User-controlled values (entry, username, name, COMMIT_MESSAGE) arrive via env
+          # and are only ever passed as printf arguments, so they are never parsed as code.
+          pr_message=$(printf '%s\n' "$COMMIT_MESSAGE" | head -n 1)
 
-          # Create issue body in a temporary file to avoid YAML escaping issues
-          cat > /tmp/issue-body.md << 'ISSUE_EOF'
-          ## Post-merge automation failed
-
-          **Status:** The merge was reverted automatically via rollback mechanism.
-
-          ### What happened
-          The post-merge processing workflow encountered an error and failed. The repository has been automatically rolled back to its previous state.
-
-          ### Contribution Details
-          - **Entry:** `ENTRY_PLACEHOLDER`
-          - **Username:** @USERNAME_PLACEHOLDER
-          - **Name:** NAME_PLACEHOLDER
-          - **PR:** PR_PLACEHOLDER
-
-          ### What was done automatically
-          - Restored backup files (CONTRIBUTORS.md, README.md, ADD_YOUR_NAME.md)
-          - Reset repository to pre-merge commit
-          - Force pushed rollback to master
-
-          ### Workflow Run
-          - **Run ID:** RUN_ID_PLACEHOLDER
-          - **Direct link:** https://github.com/REPO_PLACEHOLDER/actions/runs/RUN_ID_PLACEHOLDER
-          ISSUE_EOF
-
-          # Replace placeholders with actual values (escape newlines in PR message)
-          pr_message=$(printf '%s' '${{ github.event.head_commit.message }}' | head -n 1)
-          sed -i "s|ENTRY_PLACEHOLDER|${entry:-Not captured}|g" /tmp/issue-body.md
-          sed -i "s|USERNAME_PLACEHOLDER|${username:-unknown}|g" /tmp/issue-body.md
-          sed -i "s|NAME_PLACEHOLDER|${name:-Not captured}|g" /tmp/issue-body.md
-          sed -i "s|PR_PLACEHOLDER|${pr_message}|g" /tmp/issue-body.md
-          sed -i "s|RUN_ID_PLACEHOLDER|${{ github.run_id }}|g" /tmp/issue-body.md
-          sed -i "s|REPO_PLACEHOLDER|${{ github.repository }}|g" /tmp/issue-body.md
+          printf '%s\n' \
+            '## Post-merge automation failed' \
+            '' \
+            '**Status:** The merge was reverted automatically via rollback mechanism.' \
+            '' \
+            '### What happened' \
+            'The post-merge processing workflow encountered an error and failed. The repository has been automatically rolled back to its previous state.' \
+            '' \
+            '### Contribution Details' \
+            "- **Entry:** \`${entry:-Not captured}\`" \
+            "- **Username:** @${username:-unknown}" \
+            "- **Name:** ${name:-Not captured}" \
+            "- **PR:** ${pr_message}" \
+            '' \
+            '### What was done automatically' \
+            '- Restored backup files (CONTRIBUTORS.md, README.md, ADD_YOUR_NAME.md)' \
+            '- Reset repository to pre-merge commit' \
+            '- Force pushed rollback to master' \
+            '' \
+            '### Workflow Run' \
+            "- **Run ID:** ${RUN_ID}" \
+            "- **Direct link:** https://github.com/${REPO}/actions/runs/${RUN_ID}" \
+            > /tmp/issue-body.md
 
           gh issue create --title "Post-merge workflow failed" --body-file /tmp/issue-body.md --label "urgent,workflow-failure" --assignee SashankBhamidi
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          entry: ${{ steps.process.outputs.entry }}
+          username: ${{ steps.process.outputs.username }}
+          name: ${{ steps.process.outputs.name }}
+          RUN_ID: ${{ github.run_id }}
+          REPO: ${{ github.repository }}
 
       - name: Report processing completion
         if: always()

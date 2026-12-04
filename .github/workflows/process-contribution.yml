@@ -166,9 +166,9 @@ jobs:
       - name: Verify GitHub username matches PR author
         if: steps.file-check.outputs.valid == 'true' && steps.validate.outputs.valid == 'true' && (steps.validate.outputs.profanity_detected != 'true' || steps.check-approval.outputs.maintainer_approved == 'true')
         id: username-check
+        env:
+          ENTRY_USERNAME: ${{ steps.validate.outputs.username }}
         run: |
-          ENTRY_USERNAME="${{ steps.validate.outputs.username }}"
-
           # Case-insensitive comparison (GitHub usernames are case-insensitive)
           PR_AUTHOR_LOWER=$(echo "$PR_AUTHOR" | tr '[:upper:]' '[:lower:]')
           ENTRY_USERNAME_LOWER=$(echo "$ENTRY_USERNAME" | tr '[:upper:]' '[:lower:]')
@@ -189,26 +189,23 @@ jobs:
           if [ "$PR_AUTHOR" = "SashankBhamidi" ]; then
             echo "Skipping comment for maintainer PR"
           else
-            # Create comment body in temp file to handle special characters
-            cat > /tmp/approval-comment.md << 'COMMENT_EOF'
-          ## Approved - Ready to Merge
-
-          Your entry looks good:
-          ```
-          ENTRY_PLACEHOLDER
-          ```
-
-          ### Validation Results
-          - Format is correct
-          - No duplicates found
-          - Content looks clean
-          - Username matches PR author
-
-          This PR is **approved** and will be automatically merged. Once merged, you'll be added to the [contributors list](https://github.com/SashankBhamidi/git-gang/blob/master/CONTRIBUTORS.md). Welcome to the Git Gang!
-          COMMENT_EOF
-
-          # Replace placeholders
-          sed -i "s|ENTRY_PLACEHOLDER|${{ steps.validate.outputs.entry }}|g" /tmp/approval-comment.md
+            # Build comment body with printf; ENTRY comes from env so quotes/backslashes can't break the script
+            printf '%s\n' \
+              '## Approved - Ready to Merge' \
+              '' \
+              'Your entry looks good:' \
+              '```' \
+              "$ENTRY" \
+              '```' \
+              '' \
+              '### Validation Results' \
+              '- Format is correct' \
+              '- No duplicates found' \
+              '- Content looks clean' \
+              '- Username matches PR author' \
+              '' \
+              "This PR is **approved** and will be automatically merged. Once merged, you'll be added to the [contributors list](https://github.com/SashankBhamidi/git-gang/blob/master/CONTRIBUTORS.md). Welcome to the Git Gang!" \
+              > /tmp/approval-comment.md
 
           # Try to comment (may fail if already exists or rate limited)
           gh pr comment $PR_NUMBER --body-file /tmp/approval-comment.md || echo "Comment skipped"
@@ -234,41 +231,33 @@ jobs:
           echo "Auto-merge enabled - PR will merge when all checks pass"
         env:
           GH_TOKEN: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
+          ENTRY: ${{ steps.validate.outputs.entry }}
 
       - name: Create moderation issue for profanity
         if: steps.validate.outputs.profanity_detected == 'true' && steps.check-approval.outputs.maintainer_approved != 'true'
         id: moderation-issue
         run: |
-          # Create issue body in temp file to handle special characters
-          cat > /tmp/moderation-issue.md << 'ISSUE_EOF'
-          Content filter flagged this entry before merge.
-
-          - Entry: ENTRY_PLACEHOLDER
-          - Username: @USERNAME_PLACEHOLDER
-          - PR: #PR_NUMBER_PLACEHOLDER
-          - Name: NAME_PLACEHOLDER
-          - Message: MESSAGE_PLACEHOLDER
-
-          Flagged in name: NAME_FLAG_PLACEHOLDER
-          Flagged in message: MESSAGE_FLAG_PLACEHOLDER
-
-          Take a look and decide what to do. Approving and merging the PR will automatically close this issue.
-
-          - [ ] Reviewed
-          - [ ] Handled
-          ISSUE_EOF
-
-          # Replace placeholders
-          sed -i "s|ENTRY_PLACEHOLDER|${{ steps.validate.outputs.entry }}|g" /tmp/moderation-issue.md
-          sed -i "s|USERNAME_PLACEHOLDER|${{ steps.validate.outputs.username }}|g" /tmp/moderation-issue.md
-          sed -i "s|PR_NUMBER_PLACEHOLDER|$PR_NUMBER|g" /tmp/moderation-issue.md
-          sed -i "s|NAME_PLACEHOLDER|${{ steps.validate.outputs.name }}|g" /tmp/moderation-issue.md
-          sed -i "s|MESSAGE_PLACEHOLDER|${{ steps.validate.outputs.message }}|g" /tmp/moderation-issue.md
-          sed -i "s|NAME_FLAG_PLACEHOLDER|${{ steps.validate.outputs.profanity_in_name }}|g" /tmp/moderation-issue.md
-          sed -i "s|MESSAGE_FLAG_PLACEHOLDER|${{ steps.validate.outputs.profanity_in_message }}|g" /tmp/moderation-issue.md
+          # Build issue body with printf; user values come from env so quotes/backslashes can't break the script
+          printf '%s\n' \
+            'Content filter flagged this entry before merge.' \
+            '' \
+            "- Entry: $ENTRY" \
+            "- Username: @$ENTRY_USERNAME" \
+            "- PR: #$PR_NUMBER" \
+            "- Name: $ENTRY_NAME" \
+            "- Message: $ENTRY_MESSAGE" \
+            '' \
+            "Flagged in name: $PROFANITY_IN_NAME" \
+            "Flagged in message: $PROFANITY_IN_MESSAGE" \
+            '' \
+            'Take a look and decide what to do. Approving and merging the PR will automatically close this issue.' \
+            '' \
+            '- [ ] Reviewed' \
+            '- [ ] Handled' \
+            > /tmp/moderation-issue.md
 
           # Create issue and capture the issue number
-          ISSUE_URL=$(gh issue create --title "Review entry from @${{ steps.validate.outputs.username }}" \
+          ISSUE_URL=$(gh issue create --title "Review entry from @$ENTRY_USERNAME" \
             --body-file /tmp/moderation-issue.md \
             --label "moderation,urgent" \
             --assignee SashankBhamidi)
@@ -286,6 +275,12 @@ jobs:
           echo "Linked moderation issue #$ISSUE_NUMBER to PR #$PR_NUMBER"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ENTRY: ${{ steps.validate.outputs.entry }}
+          ENTRY_USERNAME: ${{ steps.validate.outputs.username }}
+          ENTRY_NAME: ${{ steps.validate.outputs.name }}
+          ENTRY_MESSAGE: ${{ steps.validate.outputs.message }}
+          PROFANITY_IN_NAME: ${{ steps.validate.outputs.profanity_in_name }}
+          PROFANITY_IN_MESSAGE: ${{ steps.validate.outputs.profanity_in_message }}
 
       - name: Request review for unauthorized file changes
         if: steps.file-check.outputs.valid == 'false' && steps.file-check.outputs.is_contribution == 'true'
@@ -300,7 +295,7 @@ jobs:
           printf '%s\n' \
             '## Not a contribution' \
             '' \
-            '**Issue:** ${{ steps.file-check.outputs.error_message }}' \
+            "**Issue:** $FILE_CHECK_ERROR" \
             '' \
             'If you meant to add your name, please make sure to edit ADD_YOUR_NAME.md.' \
             > /tmp/non-contribution-comment.md
@@ -308,6 +303,7 @@ jobs:
           gh pr edit $PR_NUMBER --add-label "not-a-contribution"
         env:
           GH_TOKEN: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
+          FILE_CHECK_ERROR: ${{ steps.file-check.outputs.error_message }}
 
       - name: Comment on validation issues
         if: |
@@ -323,7 +319,7 @@ jobs:
             printf '%s\n' \
               '## Unauthorized File Changes Detected' \
               '' \
-              '**Issue:** ${{ steps.file-check.outputs.error_message }}' \
+              "**Issue:** $FILE_CHECK_ERROR" \
               '' \
               '### What you need to do' \
               'Contributions should **only** modify `ADD_YOUR_NAME.md`. Please:' \
@@ -337,7 +333,7 @@ jobs:
             gh pr edit $PR_NUMBER --add-label "unauthorized"
           elif [ "${{ steps.validate.outputs.valid }}" == "false" ]; then
             # Check if it's a duplicate entry
-            if echo "${{ steps.validate.outputs.error_message }}" | grep -q "already been added"; then
+            if printf '%s\n' "$VALIDATE_ERROR" | grep -q "already been added"; then
               printf '%s\n' \
                 '## Already a Contributor' \
                 '' \
@@ -354,7 +350,7 @@ jobs:
                 '' \
                 "There's an issue with your entry:" \
                 '' \
-                '**Issue:** ${{ steps.validate.outputs.error_message }}' \
+                "**Issue:** $VALIDATE_ERROR" \
                 '' \
                 '### How to fix' \
                 '1. Click on the **Files changed** tab' \
@@ -371,7 +367,7 @@ jobs:
             printf '%s\n' \
               '## Username Mismatch' \
               '' \
-              'Your GitHub username is **@'"$PR_AUTHOR"'** but you entered **@${{ steps.validate.outputs.username }}**.' \
+              'Your GitHub username is **@'"$PR_AUTHOR"'** but you entered **@'"$ENTRY_USERNAME"'**.' \
               '' \
               '### How to fix' \
               'Please update your entry in `ADD_YOUR_NAME.md` to use your own GitHub username: **@'"$PR_AUTHOR"'**' \
@@ -398,6 +394,9 @@ jobs:
           fi
         env:
           GH_TOKEN: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
+          FILE_CHECK_ERROR: ${{ steps.file-check.outputs.error_message }}
+          VALIDATE_ERROR: ${{ steps.validate.outputs.error_message }}
+          ENTRY_USERNAME: ${{ steps.validate.outputs.username }}
 
       - name: Report workflow completion
         if: always()
