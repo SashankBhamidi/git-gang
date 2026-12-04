@@ -4,7 +4,7 @@ Welcome to the Git Gang! These amazing developers have joined our community.
 
 ## Our Contributors
 
-Total contributors: 153
+Total contributors: 156
 
 - [Sashank Bhamidi](https://github.com/SashankBhamidi) - Creator of Git Gang - building GitHub's biggest contributors list!
 - [Aakash Raj](https://github.com/aakash-sriv) - i promise to contribute better and more meaningful commits in OSS community.
@@ -93,7 +93,9 @@ Total contributors: 153
 - [Nakul](https://github.com/n4ku7) - lol
 - [Naveen](https://github.com/naveenkumar29052006) - LFG
 - [Nayandeep Goswami](https://github.com/NayandG07) - Excited to join git-gang! 🚀
+- [Nikhilesh](https://github.com/nikhileshchenna) - Added nikhileshchenna to contributors list
 - [No Tea Biscuit](https://github.com/Aadrxh) - jalenda
+- [Nuntawat Saehuam](https://github.com/nuntawatt) - Full-stack developer and CS student from Khon Kaen, Thailand. Excited to join!
 - [Nur Hasin Ahammad](https://github.com/nur-hasin) - Glad to join this community through Hacktoberfest! 🚀
 - [Om](https://github.com/Om7035) - Excited to join the Git Gang community!
 - [Omkar Hadole](https://github.com/omkar-hadole) - NA
@@ -121,6 +123,7 @@ Total contributors: 153
 - [Sharan Garikapati](https://github.com/sairamsharan) - Glad to be here!
 - [Sharvandeep](https://github.com/sharvandeep) - HEY
 - [Shatakshi](https://github.com/shatakshi220805) - this is my second PR
+- [Shikhar Sharma](https://github.com/shikjazz) - Excited to join the Git Gang! NLP researcher and open source enthusiast from Stuttgart.
 - [Shohan](https://github.com/Shohan20lac) - Hi Shashank, love what you're trying to do here! Apes together strong. 🦍🦍🦍. I look forward to contributing and making the Open Source world a better place. Cheers!
 - [Shrasti Jaiswal](https://github.com/SrishJ23) - Excited to join Git Gang! 🚀
 - [Shriya Nayak](https://github.com/shriyanyk)
