@@ -8,6 +8,6 @@ Want to join the Git Gang? Just fill out the form below.
 
 ## Add your entry below this line
 
-- Name: 
-- Username: 
-- Message: 
+- Name: Gajendrachary
+- Username: gajendrachary
+- Message: Full-stack developer and founder of DevHorizon Technologies, building premium web and mobile apps.
