@@ -1,0 +1,30 @@
+# ROT13-encoded so the public repo doesn't show these words in plain text.
+# Decoded in memory by bot/lib/profanity.ts. Encode a word with: python -c "import codecs,sys;print(codecs.encode(sys.argv[1],'rot13'))" <word>
+# Matched anywhere inside a word.
+avttn
+avttre
+baylsnaf
+cbea
+cbeab
+cbeauho
+fuvgurnq
+gjng
+jnaxre
+juber
+kivqrbf
+nffubyr
+obyybpxf
+onfgneq
+oryyraq
+ovgpu
+oybjwbo
+pbpxfhpxre
+phag
+qvpxurnq
+qvyqb
+shpx
+snttbg
+unaqwbo
+uvgyre
+wnpxnff
+zbgureshpxre
