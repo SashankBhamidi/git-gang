@@ -1,0 +1,36 @@
+{
+  "_about": "Listed usernames that no longer resolve on GitHub, mapped to a permanent account ID. Keyed by the username as written in CONTRIBUTORS.md.",
+  "Anish005": {
+    "id": 42354469,
+    "evidence": "PR #191 was opened by Anish0023"
+  },
+  "Coder-pro1": {
+    "id": 197110681,
+    "evidence": "PR #304 was opened by Nivin-Sithija"
+  },
+  "naveenkumar29052006": {
+    "id": 72962565,
+    "evidence": "PR #219 was opened by naveendhaterwal"
+  },
+  "umar1110": {
+    "id": 123320543,
+    "evidence": "PR #150 was opened by umar-aziz-dev"
+  },
+  "Devluuk123": {
+    "id": 150522315,
+    "evidence": "Co-authored-by trailer on 9a4d5c9 (#32) uses 150522315+DevLuuk123@users.noreply.github.com; the account is now Luuk-Klingens"
+  },
+  "M1CTIAN": {
+    "id": 93432521,
+    "evidence": "Squash commit fee0e8d (#174) author email 93432521+M1CTIAN@users.noreply.github.com"
+  },
+  "localhost-legend": {
+    "id": 232391475,
+    "evidence": "Author account of squash commit b939d72 (#364)",
+    "needsConfirmation": true
+  },
+  "myrachane": {
+    "id": 208377404,
+    "evidence": "PR #373 was opened by emtypyie (208377404); the myrachane account was created 2026-07-25, after the PR merged on 2026-04-14, so it belongs to someone else"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "git-gang-bot",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.ts\"",
+    "act": "node act.ts",
+    "build": "node build.ts",
+    "migrate": "node migrate.ts",
+    "replay": "node replay.ts"
+  }
+}
