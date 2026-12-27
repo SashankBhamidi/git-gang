@@ -8,6 +8,6 @@ Want to join the Git Gang? Just fill out the form below.
 
 ## Add your entry below this line
 
-- Name: 
-- Username: 
-- Message: 
+- Name: Prince Sibanda
+- Username: prince-sibs
+- Message: I am a Full Stack Developer from Zimbabwe
