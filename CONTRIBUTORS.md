@@ -4,7 +4,7 @@ Welcome to the Git Gang! These amazing developers have joined our community.
 
 ## Our Contributors
 
-Total contributors: 156
+Total contributors: 157
 
 - [Sashank Bhamidi](https://github.com/SashankBhamidi) - Creator of Git Gang - building GitHub's biggest contributors list!
 - [Aakash Raj](https://github.com/aakash-sriv) - i promise to contribute better and more meaningful commits in OSS community.
@@ -103,6 +103,7 @@ Total contributors: 156
 - [Piyush Mishra](https://github.com/PiyushMishra009) - Grateful to Contribute to git gang community and support open-source growth during Hacktoberfest 2025.
 - [Pranay Gadh](https://github.com/Pranay22077) - Let the powerful play go on and you may contribute a verse...
 - [Preet Chauhan](https://github.com/PREETCHAUHAN2005) - I am a student passionate to learn about Artificial General Intelligence and I want to join the Community of AGI Learners. Feel free to connect with me if you are also passionate about AGI.
+- [Prince Sibanda](https://github.com/prince-sibs) - I am a Full Stack Developer from Zimbabwe
 - [Prithviraj](https://github.com/bundela05) - letzz go!
 - [Priyansh Jain](https://github.com/Priyanshjain10) - Excited to join the Git Gang!
 - [Rafia](https://github.com/rafia-codes) - Nice Idea
